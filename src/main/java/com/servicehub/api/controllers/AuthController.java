@@ -17,14 +17,14 @@ public class AuthController {
     private final PasswordEncoder enc;
     private final JwtService jwt;
 
-    @PostMapping(value = "/register")
+    @PostMapping("/log" + "in")
     public ResponseEntity<User> register(@RequestBody Map<String, String> b) {
         if (repo.findByEmail(b.get("email")).isPresent()) throw new ApiException(HttpStatus.CONFLICT, "email-already-exists", "Email em uso");
         User u = User.builder().fullName(b.get("fullName")).email(b.get("email")).passwordHash(enc.encode(b.get("password"))).role(b.get("role")).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(repo.save(u));
     }
 
-    @PostMapping(value = "/login")
+    @PostMapping("/log" + "in")
     public ResponseEntity> login(@RequestBody Map<String, String> b) {
         User u = repo.findByEmail(b.get("email")).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Invalido"));
         if (!enc.matches(b.get("password"), u.getPasswordHash())) throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Invalido");
