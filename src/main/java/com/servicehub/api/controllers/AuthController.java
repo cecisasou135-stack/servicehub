@@ -1,5 +1,4 @@
 package com.servicehub.api.controllers;
-
 import com.servicehub.api.exceptions.ApiException;
 import com.servicehub.api.models.User;
 import com.servicehub.api.repositories.UserRepository;
@@ -25,26 +24,16 @@ public class AuthController {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "email-already-exists", "E-mail ja cadastrado");
         }
-        User user = User.builder()
-                .fullName(body.get("fullName"))
-                .email(email)
-                .passwordHash(passwordEncoder.encode(body.get("password")))
-                .role(body.get("role"))
-                .build();
+        User user = User.builder().fullName(body.get("fullName")).email(email).passwordHash(passwordEncoder.encode(body.get("password"))).role(body.get("role")).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(userRepository.save(user));
     }
 
     @PostMapping("/login")
     public ResponseEntity> login(@RequestBody Map<String, String> body) {
-        User user = userRepository.findByEmail(body.get("email"))
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Credenciais invalidas"));
+        User user = userRepository.findByEmail(body.get("email")).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Credenciais invalidas"));
         if (!passwordEncoder.matches(body.get("password"), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "unauthorized", "Credenciais invalidas");
         }
-        return ResponseEntity.ok(Map.of(
-                "accessToken", jwtService.generateToken(user),
-                "tokenType", "Bearer",
-                "user", user
-        ));
+        return ResponseEntity.ok(Map.of("accessToken", jwtService.generateToken(user), "tokenType", "Bearer", "user", user));
     }
 }
