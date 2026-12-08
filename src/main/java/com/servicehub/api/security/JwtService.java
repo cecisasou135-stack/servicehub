@@ -1,4 +1,4 @@
-﻿package com.servicehub.api.security;
+package com.servicehub.api.security;
 import com.servicehub.api.models.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
