@@ -1,4 +1,4 @@
-package com.servicehub.api.security;
+﻿package com.servicehub.api.security;
 import com.servicehub.api.models.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -10,11 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+
 @Service
 public class JwtService {
-    @Value("${JWT_SECRET:ichave-secreta-padrao-servicehub-2026-super-segura}")
+    @Value("${JWT_SECRET:chave-secreta-padrao-servicehub-2026-super-segura}")
     private String secret;
     private final ObjectMapper mapper = new ObjectMapper();
+
     public String generateToken(User user) {
         try {
             String header = base64Url(mapper.writeValueAsBytes(Map.of("alg", "HS256", "typ", "JWT")));
@@ -22,18 +24,20 @@ public class JwtService {
             return header + "." + payload + "." + sign(header + "." + payload);
         } catch (Exception e) { throw new RuntimeException(e); }
     }
+
     public JsonNode parseAndValidate(String token) {
         try {
             String[] parts = token.split("\\.");
-            if (parts.length != 3) return null;
-            if (!sign(parts[0] + "." + parts[1]).equals(parts[2])) return null;
+            if (parts.length != 3 || !sign(parts[0] + "." + parts[1]).equals(parts[2])) return null;
             return mapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
         } catch (Exception e) { return null; }
     }
+
     private String sign(String data) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF8), "HmacSHA256"));
-        return base64Url(mac.doFinal(data.getBytes(StandardCharsets.UTF8)));
+        mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        return base64Url(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
     }
+
     private String base64Url(byte[] bytes) { return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }
 }
