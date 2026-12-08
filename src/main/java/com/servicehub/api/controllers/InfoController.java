@@ -14,7 +14,7 @@ public class InfoController {
         return Map.of(
             "name", "ServiceHub API",
             "version", "1.0.0",
-            "status", "UP"
+            "status", "OK"
         );
     }
 }
