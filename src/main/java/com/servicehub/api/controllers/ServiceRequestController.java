@@ -35,7 +35,7 @@ public class ServiceRequestController {
         int nextIdx = ORDER.indexOf(nextStatus);
         if (nextIdx == -1 || nextIdx != currentIdx + 1) throw new ApiException(HttpStatus.CONFLICT, "invalid-transition", "Transicao invalida");
         req.setStatus(nextStatus);
-        return ResponseEntity.ok(requesitRepository.save(req));
+        return ResponseEntity.ok(requestRepository.save(req));
     }
     @PostMapping("/{id}/reviews")
     public ResponseEntity<Review> review(@PathVariable Long id, @RequestBody Map<String, Object> body, Authentication auth) {
